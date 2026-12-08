@@ -1,0 +1,12 @@
+.env
+.env.local
+*.pyc
+__pycache__/
+.DS_Store
+chroma_db/
+chunks/
+txt_files/
+uploads/
+*.egg-info/
+dist/
+build/

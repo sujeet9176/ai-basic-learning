@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- templates/search.html
+     The search page for STEP 6. User can search uploaded PDFs by asking questions. -->
+<html lang="en">
+<head>
+    <!-- Text encoding of the page -->
+    <meta charset="UTF-8">
+    <!-- Make the page look right on mobile screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search PDFs - RAG Step 6</title>
+    <style>
+        /* Basic styling */
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 20px; }
+        .container { border: 1px solid #ccc; border-radius: 8px; padding: 24px; }
+        h1 { color: #333; }
+        .search-box { margin: 20px 0; }
+        input, select, button { padding: 8px 12px; font-size: 14px; }
+        input[type="text"], select { width: 100%; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #0066cc; color: white; cursor: pointer; border: none; border-radius: 4px; padding: 10px 20px; }
+        button:hover { background: #0052a3; }
+
+        /* Error message styling -->
+        .error { color: #b3261e; background: #fce8e6; padding: 12px; border-radius: 4px; margin: 10px 0; }
+
+        /* Results styling -->
+        .results-section { margin-top: 30px; }
+        .result-item { border: 1px solid #e0e0e0; border-radius: 4px; padding: 16px; margin-bottom: 16px; background: #f9f9f9; }
+        .result-rank { display: inline-block; background: #0066cc; color: white; padding: 4px 8px; border-radius: 3px; font-weight: bold; margin-right: 8px; }
+        .similarity-score { display: inline-block; background: #4caf50; color: white; padding: 4px 8px; border-radius: 3px; font-weight: bold; }
+        .chunk-text { margin-top: 12px; padding: 12px; background: white; border-left: 3px solid #0066cc; }
+        .metadata { font-size: 12px; color: #666; margin-top: 8px; }
+
+        /* Navigation -->
+        .nav-links { margin-bottom: 20px; }
+        .nav-links a { margin-right: 20px; color: #0066cc; text-decoration: none; }
+        .nav-links a:hover { text-decoration: underline; }
+
+        /* Info box -->
+        .info-box { background: #e3f2fd; border-left: 4px solid #0066cc; padding: 12px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation links -->
+        <div class="nav-links">
+            <a href="/">📤 Upload</a>
+            <a href="/search">🔍 Search</a>
+            <a href="/ask">💬 Ask Claude</a>
+        </div>
+
+        <h1>🔍 Search Your PDFs</h1>
+
+        <!-- Info -->
+        <div class="info-box">
+            <strong>How it works:</strong> Upload a PDF, then ask questions about it.
+            The system finds the most relevant chunks from your documents.
+        </div>
+
+        <!-- Search form -->
+        <div class="search-box">
+            <form method="post">
+                <!-- Collection selector -->
+                <label for="collection"><strong>Select PDF to search:</strong></label>
+                <select name="collection" id="collection" required>
+                    <option value="">-- Choose a PDF --</option>
+                    <!-- Loop through available collections -->
+                    {% for col in available_collections %}
+                        <!-- selected keeps the choice if the form was submitted -->
+                        <option value="{{ col }}" {% if col == collection_name %}selected{% endif %}>
+                            {{ col }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <!-- Query input -->
+                <label for="query"><strong>Ask a question:</strong></label>
+                <input
+                    type="text"
+                    name="query"
+                    id="query"
+                    placeholder="e.g., What is machine learning?"
+                    value="{{ query_text }}"
+                    required
+                >
+
+                <!-- Submit button -->
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Error message (if any) -->
+        {% if error_message %}
+            <div class="error">{{ error_message }}</div>
+        {% endif %}
+
+        <!-- Search results -->
+        {% if search_results and search_results.results %}
+            <div class="results-section">
+                <h2>Results for: "{{ search_results.query }}"</h2>
+                <p>Found <strong>{{ search_results.num_results }}</strong> relevant chunks:</p>
+
+                <!-- Loop through each result -->
+                {% for result in search_results.results %}
+                    <div class="result-item">
+                        <!-- Rank and similarity score -->
+                        <div>
+                            <span class="result-rank">Rank #{{ result.rank }}</span>
+                            <span class="similarity-score">{{ result.similarity }}% similar</span>
+                        </div>
+
+                        <!-- The actual chunk text -->
+                        <div class="chunk-text">
+                            {{ result.chunk }}
+                        </div>
+
+                        <!-- Metadata (source, chunk index, etc.) -->
+                        <div class="metadata">
+                            <strong>Source:</strong> {{ result.metadata.filename }}
+                            (Chunk #{{ result.metadata.chunk_index }})
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif search_results and not search_results.results %}
+            <!-- No results found -->
+            <div class="error">
+                No results found for "{{ search_results.query }}".
+                Try different keywords or search a different PDF.
+            </div>
+        {% endif %}
+
+        <!-- Helpful info when no search done yet -->
+        {% if not search_results and not error_message %}
+            <div class="info-box">
+                <strong>No searches yet.</strong> To get started:
+                <ol>
+                    <li>Go to <a href="/">Upload</a> page and upload a PDF</li>
+                    <li>Come back here and select the PDF</li>
+                    <li>Ask a question about the content</li>
+                    <li>See the most relevant chunks!</li>
+                </ol>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

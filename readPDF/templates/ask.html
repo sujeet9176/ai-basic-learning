@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- templates/ask.html
+     The RAG Q&A page for STEP 7. User asks Claude questions about their PDFs. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask Claude About PDFs - RAG Step 7</title>
+    <style>
+        /* Styling */
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 20px; }
+        .container { border: 1px solid #ccc; border-radius: 8px; padding: 24px; }
+        h1 { color: #333; }
+        .nav-links { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+        .nav-links a { margin-right: 20px; color: #0066cc; text-decoration: none; }
+        .nav-links a:hover { text-decoration: underline; }
+
+        .question-box { margin: 20px 0; }
+        input, select, button { padding: 8px 12px; font-size: 14px; }
+        input[type="text"], select { width: 100%; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #0066cc; color: white; cursor: pointer; border: none; border-radius: 4px; padding: 10px 20px; }
+        button:hover { background: #0052a3; }
+
+        .error { color: #b3261e; background: #fce8e6; padding: 12px; border-radius: 4px; margin: 10px 0; }
+        .info-box { background: #e3f2fd; border-left: 4px solid #0066cc; padding: 12px; margin: 20px 0; }
+
+        /* Response styling */
+        .response-section { margin-top: 30px; }
+        .claude-answer { background: #f5f5f5; border: 2px solid #0066cc; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .claude-answer h3 { margin-top: 0; color: #0066cc; }
+        .claude-answer p { line-height: 1.6; }
+
+        /* Chunks used */
+        .chunks-section { margin-top: 20px; }
+        .chunks-section h4 { color: #333; }
+        .chunk-item { background: white; border: 1px solid #ddd; padding: 12px; margin: 8px 0; border-radius: 4px; }
+        .chunk-label { font-size: 12px; color: #666; font-weight: bold; }
+        .chunk-text { margin-top: 8px; padding: 8px; background: #f9f9f9; border-left: 3px solid #0066cc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <div class="nav-links">
+            <a href="/">📤 Upload</a>
+            <a href="/search">🔍 Search</a>
+            <a href="/ask">💬 Ask Claude</a>
+        </div>
+
+        <h1>💬 Ask Claude About Your PDFs</h1>
+
+        <!-- Info -->
+        <div class="info-box">
+            <strong>How it works (THE RAG MAGIC!):</strong>
+            <ol>
+                <li>You ask a question</li>
+                <li>System searches your PDFs for relevant chunks</li>
+                <li>Claude reads those chunks</li>
+                <li>Claude generates an intelligent answer</li>
+            </ol>
+        </div>
+
+        <!-- Question form -->
+        <div class="question-box">
+            <form method="post">
+                <!-- Collection selector -->
+                <label for="collection"><strong>Select PDF to ask about:</strong></label>
+                <select name="collection" id="collection" required>
+                    <option value="">-- Choose a PDF --</option>
+                    {% for col in available_collections %}
+                        <option value="{{ col }}" {% if col == collection_name %}selected{% endif %}>
+                            {{ col }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <!-- Question input -->
+                <label for="question"><strong>Ask your question:</strong></label>
+                <textarea
+                    name="question"
+                    id="question"
+                    placeholder="e.g., What is machine learning and how does it work?"
+                    rows="3"
+                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: Arial;"
+                    required
+                >{{ question_text }}</textarea>
+                <br><br>
+
+                <!-- Submit button -->
+                <button type="submit">Ask Claude</button>
+            </form>
+        </div>
+
+        <!-- Error message -->
+        {% if error_message %}
+            <div class="error">{{ error_message }}</div>
+        {% endif %}
+
+        <!-- Claude's response -->
+        {% if claude_response %}
+            <div class="response-section">
+                <!-- Check if there was an error -->
+                {% if claude_response.error %}
+                    <div class="error">
+                        <strong>Error:</strong> {{ claude_response.error }}
+                    </div>
+                {% elif claude_response.answer %}
+                    <!-- Claude's answer -->
+                    <div class="claude-answer">
+                        <h3>Claude's Answer:</h3>
+                        <p>{{ claude_response.answer }}</p>
+                    </div>
+
+                    <!-- Show the chunks Claude used -->
+                    <div class="chunks-section">
+                        <h4>📚 Chunks Used ({{ claude_response.num_chunks_used }})</h4>
+                        <p style="color: #666; font-size: 14px;">
+                            These are the chunks from your PDF that Claude used to answer your question.
+                        </p>
+
+                        {% for chunk in claude_response.chunks %}
+                            <div class="chunk-item">
+                                <div class="chunk-label">Chunk {{ loop.index }}</div>
+                                <div class="chunk-text">
+                                    {{ chunk[:300] }}{% if chunk|length > 300 %}...{% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% elif not error_message %}
+            <!-- Help text when no question asked yet -->
+            <div class="info-box">
+                <strong>Get started:</strong>
+                <ol>
+                    <li>Upload a PDF from the <a href="/">Upload</a> page</li>
+                    <li>Come back here and select the PDF</li>
+                    <li>Ask a question about the content</li>
+                    <li>Claude will search your PDF and generate an answer!</li>
+                </ol>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

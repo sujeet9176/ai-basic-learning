@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- templates/index.html
+     The page the user sees. Flask fills in the double-curly-brace and curly-brace-percent parts
+     below (this is "Jinja" template syntax). Note: Jinja reads those even inside HTML comments,
+     so never write them inside a comment. -->
+<html lang="en">
+<head>
+    <!-- Text encoding of the page -->
+    <meta charset="UTF-8">
+    <!-- Make the page look right on mobile screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PDF - RAG Step 1</title>
+    <style>
+        /* Basic styling so the form is readable */
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 0 20px; }
+        .box { border: 1px solid #ccc; border-radius: 8px; padding: 24px; }
+        .success { color: #1a7f37; background: #e6f4ea; padding: 10px; border-radius: 4px; }
+        .error   { color: #b3261e; background: #fce8e6; padding: 10px; border-radius: 4px; }
+        button { padding: 8px 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Upload a PDF</h2>
+
+        <!-- Navigation links -->
+        <div style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+            <a href="/" style="color: #0066cc; text-decoration: none; margin-right: 20px;">📤 Upload</a>
+            <a href="/search" style="color: #0066cc; text-decoration: none;">🔍 Search</a>
+        </div>
+
+        <!-- Show a message only if app.py sent one.
+             Flask automatically HTML-escapes the message, so it is safe to display. -->
+        {% if message %}
+            <p class="{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <!--
+            The upload form:
+            - method="post"                  -> files can only be sent with POST
+            - no action attribute            -> submits back to the same URL ("/"), handled by upload_pdf() in app.py
+            - enctype="multipart/form-data"  -> REQUIRED for file uploads, otherwise the file is not sent
+        -->
+        <form method="post" enctype="multipart/form-data">
+            <!--
+                type="file"              -> shows the "Choose file" button
+                name="pdf_file"          -> the key app.py uses: request.files.get("pdf_file")
+                accept="application/pdf" -> file picker shows only PDFs (just a hint, we still check in Python)
+                required                 -> browser won't submit without a file
+            -->
+            <input type="file" name="pdf_file" accept="application/pdf" required>
+            <br><br>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+</body>
+</html>
