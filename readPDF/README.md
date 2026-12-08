@@ -1,6 +1,116 @@
-# RAG Project - Learning Step by Step
+# RAG Project - Learning Step by Step 🚀
 
-This is a **Retrieval-Augmented Generation (RAG)** project where we build an application to upload PDFs and later create a smart search system. We'll learn each step one at a time.
+A **Retrieval-Augmented Generation (RAG)** system that lets you upload PDFs and ask intelligent questions about them using Claude AI!
+
+---
+
+## What is RAG? (Simple Explanation for Beginners)
+
+**RAG = Retrieval-Augmented Generation**
+
+Think of it like this:
+
+```
+Normal ChatGPT:
+   User: "What's in my company's private document?"
+   ChatGPT: "I don't know. I never saw it. I only know things until 2024."
+   
+RAG System:
+   User: "What's in my company's private document?"
+   System: (searches YOUR documents)
+   System: (finds relevant parts)
+   Claude: (reads those parts and answers YOUR question!)
+```
+
+**How it works:**
+1. You upload your PDFs (notes, research papers, books, etc.)
+2. System extracts text and converts it to "numbers" (embeddings/vectors)
+3. When you ask a question, system finds the most relevant parts
+4. Those parts are sent to Claude AI
+5. Claude reads YOUR documents and gives you an answer
+
+**Why RAG?**
+- ✅ Normal AI doesn't know your private documents
+- ✅ Your data stays on your computer (doesn't go to OpenAI)
+- ✅ You can ask questions about ANY PDF
+- ✅ Answers are based on YOUR documents, not the internet
+
+---
+
+## Technology Explained for Beginners
+
+### What Technologies Are We Using?
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│          RAG SYSTEM TECHNOLOGY STACK                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  STEP 1-2: Text Processing                                │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ Flask (web framework)   - Web page you visit       │   │
+│  │ PyPDF (library)         - Reads PDF files          │   │
+│  │ LangChain (library)     - Splits text into chunks  │   │
+│  └────────────────────────────────────────────────────┘   │
+│                                                             │
+│  STEP 3-4: Embeddings (Converting Text to Numbers)        │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ Sentence-Transformers   - Converts text to vectors │   │
+│  │ (all-MiniLM-L6-v2)      - Each text = 384 numbers │   │
+│  │                         - Similar text = similar  │   │
+│  │                           numbers                 │   │
+│  └────────────────────────────────────────────────────┘   │
+│                                                             │
+│  STEP 5: Vector Database (Storing Data)                  │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ Chroma - Stores all vectors for fast searching    │   │
+│  │         - SQLite database (runs on your computer) │   │
+│  │         - Free and fast!                          │   │
+│  └────────────────────────────────────────────────────┘   │
+│                                                             │
+│  STEP 6-7: Search & Generate (The Magic!)                │
+│  ┌────────────────────────────────────────────────────┐   │
+│  │ Similarity Search - Find relevant text chunks     │   │
+│  │ Claude API       - Generate intelligent answers   │   │
+│  │ (Anthropic)      - Reads chunks and answers       │   │
+│  └────────────────────────────────────────────────────┘   │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Understanding Embeddings (The Core Idea)
+
+**What are embeddings?**
+
+Embeddings are vectors (lists of numbers) that represent the MEANING of text.
+
+```
+Text: "Machine learning is a subset of AI"
+         ↓ (goes through sentence-transformers model)
+Embedding: [-0.0412, -0.0158, -0.0118, 0.0131, 0.0359, ... 384 numbers total]
+
+Text: "AI enables computers to learn from data"
+         ↓ (same model)
+Embedding: [-0.0669, 0.0466, 0.0240, -0.0026, -0.0173, ... 384 numbers]
+
+SIMILARITY:
+If two texts have similar embeddings = they talk about similar topics!
+Example: 60% similar (Chroma calculates this automatically)
+```
+
+**Why 384 numbers?**
+- The sentence-transformers model chose 384 dimensions
+- More numbers = more accurate = slower
+- 384 is the perfect balance for speed and accuracy
+
+**How does search work?**
+1. User asks: "What is machine learning?"
+2. System converts question to embedding (using same model)
+3. Chroma compares question embedding with all chunk embeddings
+4. Returns top 3 most similar chunks
+5. Those chunks are sent to Claude with the question
 
 ---
 
@@ -12,13 +122,13 @@ Simple explanation:
 - You upload your PDFs (like research papers, notes, books)
 - The system extracts text and stores it as "vectors" (numbers that represent meaning)
 - Later, when you ask a question, it finds the most relevant parts of your PDFs
-- It sends those parts + your question to an AI (like ChatGPT)
+- It sends those parts + your question to an AI (like Claude)
 - The AI reads your PDFs and gives you an answer based on them
 
 **Why RAG?**
-- Normal ChatGPT only knows things until its training date
-- RAG lets ChatGPT answer questions about YOUR documents
-- Your data stays private (doesn't go to OpenAI if you use local embeddings)
+- Normal Claude only knows things until its training date
+- RAG lets Claude answer questions about YOUR documents
+- Your data stays private (doesn't go to Anthropic servers)
 
 ---
 
@@ -308,43 +418,128 @@ if __name__ == "__main__":
 
 ## Installation & Running
 
-### 1. Install Python Libraries (One time)
+### Quick Start (3 Steps for Beginners)
+
 ```bash
-pip install flask werkzeug pypdf langchain-text-splitters sentence-transformers numpy chromadb anthropic
+# Step 1: Install libraries (one time)
+pip install flask werkzeug pypdf langchain-text-splitters sentence-transformers numpy chromadb anthropic python-dotenv
+
+# Step 2: Create .env file with your API key
+cd /Users/sujeetrai/Desktop/python-mentor/readPDF
+nano .env
+# Add this line: ANTHROPIC_API_KEY=sk-ant-your-key-here
+# Replace with your REAL key from https://console.anthropic.com/
+
+# Step 3: Run the app
+python3 app.py
+
+# Step 4: Open browser and go to http://localhost:5050
 ```
 
-**Libraries:**
-- `flask` - Web framework
-- `werkzeug` - File upload handling
-- `pypdf` - PDF text extraction (STEP 2)
-- `langchain-text-splitters` - Text chunking (STEP 3)
-- `sentence-transformers` - Convert text to embeddings (STEP 4)
-- `numpy` - Working with embedding arrays (STEP 4)
-- `chromadb` - Vector database (STEP 5)
-- `anthropic` - Claude API for RAG (STEP 7)
+---
 
-### 2. Run the App
+### Detailed Installation
+
+#### 1. Install Python Libraries (One time)
+```bash
+pip install flask werkzeug pypdf langchain-text-splitters sentence-transformers numpy chromadb anthropic python-dotenv
+```
+
+**What each library does:**
+- `flask` - Web server (shows the web page)
+- `werkzeug` - Handles file uploads
+- `pypdf` - Reads PDF files (STEP 2)
+- `langchain-text-splitters` - Splits text into chunks (STEP 3)
+- `sentence-transformers` - Converts text to embeddings (STEP 4)
+- `numpy` - Works with numbers/arrays (STEP 4)
+- `chromadb` - Vector database (STEP 5)
+- `anthropic` - Claude API (STEP 7)
+- `python-dotenv` - Loads .env file with API key
+
+#### 2. Create .env File (VERY IMPORTANT!)
+
+Navigate to project root:
 ```bash
 cd /Users/sujeetrai/Desktop/python-mentor/readPDF
+```
+
+Create .env file:
+```bash
+nano .env
+```
+
+Add your Claude API key (get it from https://console.anthropic.com/):
+```
+ANTHROPIC_API_KEY=sk-ant-your-actual-key-here
+```
+
+**Replace `sk-ant-your-actual-key-here` with YOUR key!**
+
+Save and exit (Ctrl + X, then Y, then Enter)
+
+**Verify file location:**
+```bash
+ls -la .env     # Should show .env in current directory
+cat .env        # Should show ANTHROPIC_API_KEY=sk-ant-...
+```
+
+#### 3. Run the App
+```bash
 python3 app.py
 ```
 
 You should see:
 ```
+Loading embedding model... (this takes a few seconds on first run)
+✓ Embedding model loaded!
+Initializing Chroma vector database...
+✓ Chroma database ready!
+Initializing Claude API client...
+✓ Claude API ready!
  * Running on http://127.0.0.1:5050
  * Debug mode: on
 ```
 
-### 3. Open in Browser
+#### 4. Open in Browser
 Go to: **http://localhost:5050**
 
-### 4. Test Upload
-- Click "Choose File" → select any PDF → Click "Upload"
-- You should see: "Uploaded successfully as: [filename].pdf"
-- The PDF is now in `uploads/` folder
+#### 5. Test the System
 
-### 5. Stop the Server
+**Test Step 1 (Upload):**
+- Click "📤 Upload"
+- Select a PDF file
+- Click "Upload"
+- You should see success message
+
+**Test Step 6 (Search):**
+- Click "🔍 Search"
+- Select the PDF you uploaded
+- Type a question: "What is this document about?"
+- Click "Search"
+- You should see chunks with similarity scores
+
+**Test Step 7 (Ask Claude) - Full RAG:**
+- Click "💬 Ask Claude"
+- Select the PDF you uploaded
+- Type a question: "What is this document about?"
+- Click "Ask Claude"
+- Claude should generate an intelligent answer based on your PDF!
+
+#### 6. Stop the Server
 Press `Ctrl + C` in the terminal
+
+---
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| "Port 5050 already in use" | Change line in app.py: `app.run(debug=True, port=5051)` |
+| ".env file not found" | Make sure .env is in project ROOT, not in templates/ |
+| "ANTHROPIC_API_KEY not found" | Make sure .env file has correct line: `ANTHROPIC_API_KEY=sk-ant-...` |
+| "Model not found" | Check your API key is valid at https://console.anthropic.com/ |
+| "PDF upload fails" | Make sure it's a real PDF (starts with `%PDF-`) and under 10 MB |
+| "Embedding model slow on first run" | Normal! It downloads ~50 MB model the first time. Wait a few seconds. |
 
 ---
 
@@ -393,6 +588,190 @@ You've successfully created:
 
 **You have a production-ready RAG chatbot!** 🚀
 
+---
+
+## Complete RAG Flow Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     THE COMPLETE RAG SYSTEM                     │
+└─────────────────────────────────────────────────────────────────┘
+
+STEP 1: UPLOAD PDF
+┌──────────────────┐
+│  User's Computer │
+│  (web browser)   │
+└────────┬─────────┘
+         │ Opens http://localhost:5050
+         ▼
+┌──────────────────────┐
+│  Flask Web App       │
+│  (index.html form)   │
+└────────┬─────────────┘
+         │ User clicks "Upload PDF"
+         ▼
+┌──────────────────────┐
+│  PDF File Selected   │
+└────────┬─────────────┘
+         │
+         ▼
+┌──────────────────────┐
+│  uploads/ folder     │
+│  Saved: file.pdf     │
+└──────────────────────┘
+
+                    ↓ Automatically triggers...
+
+STEP 2: EXTRACT TEXT
+┌──────────────────────┐
+│  pypdf library       │
+│  Reads: file.pdf     │
+│  Extracts: all text  │
+└────────┬─────────────┘
+         │
+         ▼
+┌──────────────────────┐
+│  txt_files/ folder   │
+│  Saved: file.txt     │
+│  (29 words, 1 page)  │
+└──────────────────────┘
+
+                    ↓ Automatically triggers...
+
+STEP 3: SPLIT INTO CHUNKS
+┌──────────────────────────────────┐
+│  LangChain TextSplitter          │
+│  Input: 29 words                 │
+│  Splits into: 500 chars/chunk    │
+│  With 50 char overlap            │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  Chunk 1: "Machine learning..."  │
+│  Chunk 2: "Reinforcement learn..." │
+│  Saved to: chunks/file.json      │
+└──────────────────────────────────┘
+
+                    ↓ Automatically triggers...
+
+STEP 4: CREATE EMBEDDINGS (CONVERT TEXT TO NUMBERS)
+┌──────────────────────────────────┐
+│  Sentence-Transformers Model     │
+│  (all-MiniLM-L6-v2)              │
+│  Input: "Machine learning is..." │
+│  Output: [-0.041, -0.015, ...]   │
+│  (384 numbers representing       │
+│   the MEANING of the text)       │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  Embedding 1: [-0.041, -0.015...]│
+│  Embedding 2: [-0.066, 0.046...]│
+│  Saved: chunks/file_embeddings   │
+└──────────────────────────────────┘
+
+                    ↓ Automatically triggers...
+
+STEP 5: STORE IN VECTOR DATABASE
+┌──────────────────────────────────┐
+│  Chroma Vector Database          │
+│  Creates collection for this PDF │
+│  Stores all chunks + embeddings  │
+│  Ready for fast searching!       │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  chroma_db/ folder               │
+│  ├─ chroma.sqlite3 (database)    │
+│  └─ [collection-id]/             │
+│     ├─ embeddings.parquet        │
+│     ├─ metadatas.parquet         │
+│     └─ documents.parquet         │
+└──────────────────────────────────┘
+
+═════════════════════════════════════════════════════════════════
+
+NOW YOU CAN SEARCH AND ASK QUESTIONS!
+
+STEP 6: SEARCH
+┌──────────────────────────────────┐
+│  User clicks "/search" page      │
+│  Types: "What is ML?"            │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  Convert question to embedding   │
+│  Using same model as before      │
+│  Question becomes: [-0.012, ...]│
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  Chroma searches ALL embeddings  │
+│  Finds most similar chunks       │
+│  Returns top 3 results:          │
+│  1. 52.7% similar                │
+│  2. 45.2% similar                │
+│  3. 38.1% similar                │
+└──────────────────────────────────┘
+
+STEP 7: ASK CLAUDE (COMPLETE RAG!)
+┌──────────────────────────────────┐
+│  User clicks "/ask" page         │
+│  Asks: "What is ML?"             │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  System searches Chroma          │
+│  Gets top 3 relevant chunks      │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  Claude API (Anthropic)          │
+│  Sends: question + 3 chunks      │
+│  Claude reads chunks and         │
+│  generates intelligent answer    │
+└────────┬─────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────┐
+│  User sees:                      │
+│  ✓ Claude's answer               │
+│  ✓ The 3 chunks used             │
+│  ✓ Similarity scores             │
+│                                  │
+│  MAGIC! 🎉                       │
+└──────────────────────────────────┘
+```
+
+---
+
+## Environment Setup (.env File)
+
+### ⚠️ IMPORTANT: Where to Put .env File
+
+The `.env` file should be in the **PROJECT ROOT DIRECTORY**, NOT in the `templates/` folder!
+
+```
+readPDF/                    ← PROJECT ROOT
+├── .env                    ← .env goes HERE! ✅
+├── app.py
+├── templates/
+│   ├── ask.html
+│   ├── index.html
+│   └── search.html
+├── uploads/
+├── txt_files/
+├── chunks/
+└── chroma_db/
+```
+
 ### How to Get Your Claude API Key
 
 1. Visit: https://console.anthropic.com/
@@ -400,30 +779,53 @@ You've successfully created:
 3. Go to "API Keys" section
 4. Click "Create Key"
 5. Copy your API key (starts with `sk-ant-`)
+6. **NEVER share this key!** It's like your password!
 
-### Set Up Your API Key
+### Set Up Your API Key (3 Steps)
 
-**Option 1: Environment Variable (Recommended)**
+#### Step 1: Create .env file in project root
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-your-key-here"
+cd /Users/sujeetrai/Desktop/python-mentor/readPDF
+nano .env
+```
+
+#### Step 2: Add your API key to .env
+```
+ANTHROPIC_API_KEY=sk-ant-your-actual-key-here
+```
+
+**Replace `sk-ant-your-actual-key-here` with your REAL key from console.anthropic.com**
+
+#### Step 3: Save and run the app
+```bash
 python3 app.py
 ```
 
-**Option 2: Add to ~/.zshrc (or ~/.bash_profile)**
+The app will automatically load the API key from `.env` file!
+
+### Verify Your Setup
+
+Test if your API key works:
 ```bash
-echo 'export ANTHROPIC_API_KEY="sk-ant-your-key-here"' >> ~/.zshrc
-source ~/.zshrc
-python3 app.py
+export ANTHROPIC_API_KEY="sk-ant-your-key"
+curl https://api.anthropic.com/v1/messages \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -H "content-type: application/json" \
+  -d '{"model": "claude-opus-5-5", "max_tokens": 100, "messages": [{"role": "user", "content": "Say hello"}]}'
 ```
+
+If you see a response with text, your API key works! ✅
 
 ### Try It Out!
 
 ```bash
-1. python3 app.py
-2. Open http://localhost:5050
-3. Upload a PDF
-4. Go to "Ask Claude" tab
-5. Ask questions about your PDF!
+1. Create .env file (see above)
+2. python3 app.py
+3. Open http://localhost:5050
+4. Upload a PDF
+5. Go to "Ask Claude" tab
+6. Ask questions about your PDF!
 ```
 
 ### What You've Learned
@@ -470,6 +872,229 @@ python3 app.py
 
 ---
 
+## Deployment: Docker & AKS (For Junior Devs)
+
+### Why Docker?
+
+**Docker = Package your app in a box that works everywhere**
+
+```
+Your Computer (Windows/Mac/Linux):
+App runs ✅
+
+Your friend's Computer:
+App runs ✅
+
+Production Server:
+App runs ✅
+
+Same box, same setup, same behavior everywhere!
+```
+
+### What You Need to Know
+
+```
+LOCAL DEVELOPMENT          →  DOCKER CONTAINER       →  AKS (Azure Cloud)
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────┐
+│ Python 3.9           │    │ Python 3.9           │    │ Runs your        │
+│ Flask                │    │ Flask                │    │ Docker container │
+│ All libraries        │    │ All libraries        │    │ in the cloud     │
+│ app.py               │    │ app.py               │    │ (managed by      │
+│ Running on :5050     │    │ Running on :5050     │    │  Kubernetes)     │
+│ http://localhost:... │    │ Inside a container   │    │                  │
+└──────────────────────┘    └──────────────────────┘    └──────────────────┘
+```
+
+### Step-by-Step (Junior Dev Guide)
+
+#### Step 1: Create Dockerfile
+
+Create a file named `Dockerfile` in project root:
+
+```dockerfile
+# Start with official Python image
+FROM python:3.9-slim
+
+# Set working directory inside container
+WORKDIR /app
+
+# Copy all project files into container
+COPY . /app
+
+# Install Python libraries
+RUN pip install --no-cache-dir flask werkzeug pypdf langchain-text-splitters sentence-transformers numpy chromadb anthropic python-dotenv
+
+# Expose port 5050
+EXPOSE 5050
+
+# Run the app
+CMD ["python3", "app.py"]
+```
+
+**What this does:**
+- Takes Python 3.9 as base
+- Copies your app into container
+- Installs all libraries
+- Runs your app
+
+#### Step 2: Create .dockerignore
+
+Create a file named `.dockerignore`:
+
+```
+.env
+uploads/
+txt_files/
+chunks/
+chroma_db/
+__pycache__/
+*.pyc
+.DS_Store
+```
+
+**Why?** Don't copy unnecessary files into container (keeps it small!)
+
+#### Step 3: Build Docker Image
+
+```bash
+cd /Users/sujeetrai/Desktop/python-mentor/readPDF
+docker build -t rag-app:latest .
+```
+
+**What it does:**
+- Reads your Dockerfile
+- Creates an "image" (blueprint) of your app
+
+#### Step 4: Test Locally with Docker
+
+```bash
+# Run container locally
+docker run -p 5050:5050 \
+  -e ANTHROPIC_API_KEY="sk-ant-your-key" \
+  rag-app:latest
+
+# Open browser: http://localhost:5050
+# App should work! ✅
+```
+
+#### Step 5: Push to Azure Container Registry (ACR)
+
+```bash
+# Login to ACR
+az acr login --name your-registry-name
+
+# Tag image for ACR
+docker tag rag-app:latest your-registry-name.azurecr.io/rag-app:latest
+
+# Push to ACR
+docker push your-registry-name.azurecr.io/rag-app:latest
+```
+
+#### Step 6: Deploy to AKS
+
+Create a file named `deployment.yaml`:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-app
+spec:
+  replicas: 2  # Run 2 copies of the app
+  selector:
+    matchLabels:
+      app: rag-app
+  template:
+    metadata:
+      labels:
+        app: rag-app
+    spec:
+      containers:
+      - name: rag-app
+        image: your-registry-name.azurecr.io/rag-app:latest
+        ports:
+        - containerPort: 5050
+        env:
+        - name: ANTHROPIC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: api-secret
+              key: anthropic-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-app-service
+spec:
+  type: LoadBalancer  # Make it accessible from internet
+  ports:
+  - port: 80
+    targetPort: 5050
+  selector:
+    app: rag-app
+```
+
+Deploy to AKS:
+
+```bash
+# Create secret for API key
+kubectl create secret generic api-secret \
+  --from-literal=anthropic-key="sk-ant-your-key"
+
+# Deploy
+kubectl apply -f deployment.yaml
+
+# Check status
+kubectl get deployments
+kubectl get services
+
+# Get public IP
+kubectl get service rag-app-service
+# Look for EXTERNAL-IP
+```
+
+### Understanding the Flow
+
+```
+Your Local Computer
+    ↓
+Docker Image (rag-app:latest)
+    ↓
+Push to Azure Container Registry (ACR)
+    ↓
+AKS Pulls from ACR
+    ↓
+Kubernetes runs 2 copies (replicas) of your app
+    ↓
+Load balancer distributes traffic
+    ↓
+Your app accessible at: http://your-external-ip
+```
+
+### Key Concepts for Beginners
+
+| Term | Meaning | Example |
+|------|---------|---------|
+| **Docker Image** | Blueprint of your app | `rag-app:latest` |
+| **Container** | Running instance of image | Currently running your app |
+| **Registry** | Storage for images | Azure Container Registry (ACR) |
+| **Deployment** | "How many copies to run" | 2 replicas = 2 copies |
+| **Service** | "How to access your app" | Load balancer on public IP |
+| **Pod** | "One running container" | Kubernetes's basic unit |
+| **Kubernetes** | "Orchestration system" | Manages all pods, scaling, etc |
+| **AKS** | "Kubernetes on Azure" | Microsoft's managed Kubernetes |
+
+### Next Steps
+
+1. Install Docker Desktop: https://www.docker.com/products/docker-desktop
+2. Install Azure CLI: https://docs.microsoft.com/en-us/cli/azure/install-azure-cli
+3. Install kubectl: https://kubernetes.io/docs/tasks/tools/
+4. Create Azure account: https://azure.microsoft.com/
+5. Create AKS cluster
+6. Follow deployment steps above!
+
+---
+
 ## References
 
 - **Flask** (web framework): https://flask.palletsprojects.com/
@@ -477,6 +1102,9 @@ python3 app.py
 - **LangChain** (text processing): https://python.langchain.com/
 - **Sentence Transformers** (embeddings): https://www.sbert.net/
 - **RAG Explanation**: https://docs.anthropic.com/en/docs/build-a-rag-chatbot-with-claude
+- **Docker**: https://docs.docker.com/
+- **Azure AKS**: https://docs.microsoft.com/en-us/azure/aks/
+- **Kubernetes**: https://kubernetes.io/docs/
 
 ---
 
